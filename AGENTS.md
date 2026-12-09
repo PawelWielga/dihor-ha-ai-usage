@@ -32,4 +32,4 @@ python -m py_compile custom_components/dihor_ai_usage/*.py
 python tests/test_parsing.py
 ```
 
-Wydanie: tag `vX.Y.Z` (zgodny z `manifest.json`) buduje ZIP dla HACS.
+Wydanie: opcjonalny tag `vX.Y.Z` (zgodny z `manifest.json`) tworzy release; bez tagów HACS instaluje z gałęzi `main`.
