@@ -1,5 +1,7 @@
 # Dihor AI Usage
 
+<img src="custom_components/dihor_ai_usage/brand/icon.png" alt="Dihor AI Usage" width="96" height="96">
+
 PL: Integracja Home Assistant (HACS), która pokazuje wykorzystanie subskrypcji **Claude** (Pro / Max) i **Codex** (ChatGPT Plus / Pro): limity 5h, tygodniowe, per model i extra usage, wraz z czasem resetu.
 
 EN: A Home Assistant (HACS) integration that shows **Claude** (Pro / Max) and **Codex** (ChatGPT Plus / Pro) subscription usage: 5-hour, weekly, per-model and extra-usage limits, with their reset times.
@@ -7,6 +9,10 @@ EN: A Home Assistant (HACS) integration that shows **Claude** (Pro / Max) and **
 Do wyświetlania użyj karty `custom:dihor-ai-usage-card` z [dihor-glass-cards](https://github.com/PawelWielga/dihor-glass-cards). / Display it with `custom:dihor-ai-usage-card` from [dihor-glass-cards](https://github.com/PawelWielga/dihor-glass-cards).
 
 ## Instalacja / Installation
+
+PL: Ikona integracji jest wyświetlana od Home Assistant 2026.3.
+
+EN: The integration icon is displayed in Home Assistant 2026.3 and later.
 
 PL:
 1. HACS → menu ⋮ → *Custom repositories* → `https://github.com/PawelWielga/dihor-ha-ai-usage`, kategoria **Integration**.
