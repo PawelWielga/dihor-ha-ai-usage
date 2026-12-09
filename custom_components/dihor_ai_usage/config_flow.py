@@ -18,6 +18,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from . import api
+from .parsing import parse_claude_profile
 from .const import (
     CODEX_DEVICE_VERIFY_URL,
     CONF_ACCESS_TOKEN,
@@ -70,7 +71,7 @@ class AiUsageConfigFlow(ConfigFlow, domain=DOMAIN):
                 tokens = await api.claude_exchange_code(
                     session, user_input["auth_code"], self._verifier, self._state or ""
                 )
-                profile = await api.claude_profile(session, tokens["access_token"])
+                profile = parse_claude_profile(await api.claude_profile(session, tokens["access_token"]))
                 return await self._async_finish(PROVIDER_CLAUDE, tokens, profile)
             except api.AuthError:
                 errors["auth_code"] = "invalid_code"

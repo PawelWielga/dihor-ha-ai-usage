@@ -52,9 +52,21 @@ EN: Each limit window becomes a sensor with the **used** percentage (0–100 %).
 | `sensor.codex_weekly` | Codex, tydzień / weekly |
 | `sensor.codex_code_review_weekly` | Codex code review |
 
-PL: Atrybuty: `resets_at` (ISO, UTC), `kind` (`session` / `weekly` / `monthly` / `other`), `label`, `window_minutes`, `plan`, `provider`, `integration: dihor_ai_usage`.
+PL: Dodatkowo każde konto ma sensory na poziomie konta (karta ich nie wyświetla, służą do automatyzacji):
 
-EN: Attributes: `resets_at` (ISO, UTC), `kind` (`session` / `weekly` / `monthly` / `other`), `label`, `window_minutes`, `plan`, `provider`, `integration: dihor_ai_usage`.
+EN: Each account also gets account-level entities (not shown by the card, meant for automations):
+
+| Przykład / Example | Opis / Description |
+| --- | --- |
+| `binary_sensor.claude_limit_reached`, `binary_sensor.codex_limit_reached` | PL: włączony, gdy limit blokuje użycie (Codex: flaga z API, Claude: okno 5h/tydzień na 100%); atrybut `reached_type`. EN: on when a limit blocks usage (Codex: API flag, Claude: a 5h/weekly window at 100%); `reached_type` attribute. |
+| `sensor.claude_plan`, `sensor.codex_plan` | PL: plan, dla Claude z tierem (np. `Max 20x`); atrybuty `tier`, `organization_type`. EN: plan, with tier for Claude (e.g. `Max 20x`); `tier`, `organization_type` attributes. |
+| `sensor.claude_extra_usage_spent` | PL: wydane extra usage w walucie; atrybuty `limit`, `percent`, `currency`. Tylko gdy extra usage jest włączone. EN: extra usage spent in currency; `limit`, `percent`, `currency` attributes. Only when extra usage is enabled. |
+| `sensor.codex_credits` | PL: saldo kredytów Codex; atrybuty `unlimited`, `has_credits`. Tylko gdy API zwraca kredyty. EN: Codex credit balance; `unlimited`, `has_credits` attributes. Only when the API returns credits. |
+| `sensor.codex_rate_limit_reset_credits` | PL: liczba dostępnych resetów limitu, jeśli konto je ma. EN: available limit-reset credits, if the account has any. |
+
+PL: Atrybuty sensorów limitów: `resets_at` (ISO, UTC), `remaining_percent`, `kind` (`session` / `weekly` / `monthly` / `other`), `label`, `window_minutes`, `plan`, `provider`, `integration: dihor_ai_usage`.
+
+EN: Limit sensor attributes: `resets_at` (ISO, UTC), `remaining_percent`, `kind` (`session` / `weekly` / `monthly` / `other`), `label`, `window_minutes`, `plan`, `provider`, `integration: dihor_ai_usage`.
 
 PL: Interwał odświeżania (domyślnie 300 s, min. 60 s) zmienisz w *Konfiguruj* przy wpisie integracji. Gdy sesja wygaśnie, Home Assistant poprosi o ponowne logowanie.
 
