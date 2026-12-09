@@ -10,13 +10,13 @@ Do wyświetlania użyj karty `custom:dihor-ai-usage-card` z [dihor-glass-cards](
 
 PL:
 1. HACS → menu ⋮ → *Custom repositories* → `https://github.com/PawelWielga/dihor-ha-ai-usage`, kategoria **Integration**.
-2. Zainstaluj **Dihor AI Usage** i zrestartuj Home Assistant.
+2. Zainstaluj **AI Usage** i zrestartuj Home Assistant.
 3. `Ustawienia → Urządzenia i usługi → Dodaj integrację → Dihor AI Usage`.
 4. Wybierz **Claude** albo **Codex** i zaloguj się (poniżej). Dla drugiej subskrypcji dodaj integrację jeszcze raz.
 
 EN:
 1. HACS → ⋮ menu → *Custom repositories* → `https://github.com/PawelWielga/dihor-ha-ai-usage`, category **Integration**.
-2. Install **Dihor AI Usage** and restart Home Assistant.
+2. Install **AI Usage** and restart Home Assistant.
 3. `Settings → Devices & services → Add integration → Dihor AI Usage`.
 4. Pick **Claude** or **Codex** and log in (see below). Add the integration again for the other subscription.
 
