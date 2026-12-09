@@ -1,0 +1,7 @@
+{
+  "name": "Dihor AI Usage",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "dihor-ha-ai-usage.zip",
+  "homeassistant": "2025.1.0"
+}

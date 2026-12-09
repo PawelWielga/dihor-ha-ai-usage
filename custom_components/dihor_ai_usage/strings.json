@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dihor AI Usage",
+        "description": "Choose the subscription to monitor.",
+        "menu_options": {
+          "claude": "Claude (Pro / Max)",
+          "codex": "Codex (ChatGPT Plus / Pro)"
+        }
+      },
+      "claude": {
+        "title": "Log in to Claude",
+        "description": "1. [Open this link]({url}) and authorize access (read-only profile scope).\n2. Copy the code shown after authorizing — it may contain a `#`, paste the whole string.\n\nThis creates a separate session, so Claude Code on your computer stays logged in.",
+        "data": {
+          "auth_code": "Authorization code"
+        }
+      },
+      "codex": {
+        "title": "Log in to Codex",
+        "description": "1. Open [{url}]({url}) and sign in with your ChatGPT account.\n2. Enter this code: **{code}**\n3. After confirming, click Submit.\n\nIf the page says device login is disabled, enable it in ChatGPT → Settings → Security."
+      }
+    },
+    "error": {
+      "invalid_code": "The code was rejected. Open the link again and paste a fresh code.",
+      "authorization_pending": "Authorization not finished yet. Enter the code on the page and try again.",
+      "device_failed": "Device authorization failed or expired. A new code was generated.",
+      "cannot_connect": "Could not connect. Try again."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication successful.",
+      "device_code_unavailable": "Could not start Codex device login. Try again later."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dihor AI Usage",
+        "data": {
+          "update_interval": "Update interval (seconds)"
+        },
+        "description": "The usage endpoints are rate limited — keep this at 300 s or more."
+      }
+    }
+  }
+}

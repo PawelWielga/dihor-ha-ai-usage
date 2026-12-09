@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dihor AI Usage",
+        "description": "Wybierz subskrypcję do monitorowania.",
+        "menu_options": {
+          "claude": "Claude (Pro / Max)",
+          "codex": "Codex (ChatGPT Plus / Pro)"
+        }
+      },
+      "claude": {
+        "title": "Logowanie do Claude",
+        "description": "1. [Otwórz ten link]({url}) i zatwierdź dostęp (tylko odczyt profilu).\n2. Skopiuj kod pokazany po zatwierdzeniu — może zawierać `#`, wklej cały.\n\nTo osobna sesja, więc Claude Code na komputerze nie zostanie wylogowany.",
+        "data": {
+          "auth_code": "Kod autoryzacji"
+        }
+      },
+      "codex": {
+        "title": "Logowanie do Codex",
+        "description": "1. Otwórz [{url}]({url}) i zaloguj się kontem ChatGPT.\n2. Wpisz kod: **{code}**\n3. Po potwierdzeniu kliknij Zatwierdź.\n\nJeśli strona mówi, że logowanie urządzeń jest wyłączone, włącz je w ChatGPT → Ustawienia → Bezpieczeństwo."
+      }
+    },
+    "error": {
+      "invalid_code": "Kod odrzucony. Otwórz link ponownie i wklej świeży kod.",
+      "authorization_pending": "Autoryzacja jeszcze niezakończona. Wpisz kod na stronie i spróbuj ponownie.",
+      "device_failed": "Autoryzacja urządzenia nie powiodła się lub wygasła. Wygenerowano nowy kod.",
+      "cannot_connect": "Brak połączenia. Spróbuj ponownie."
+    },
+    "abort": {
+      "already_configured": "To konto jest już skonfigurowane.",
+      "reauth_successful": "Ponowne logowanie zakończone.",
+      "device_code_unavailable": "Nie udało się rozpocząć logowania Codex. Spróbuj później."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dihor AI Usage",
+        "data": {
+          "update_interval": "Interwał odświeżania (sekundy)"
+        },
+        "description": "Endpointy mają limity zapytań — zostaw 300 s lub więcej."
+      }
+    }
+  }
+}

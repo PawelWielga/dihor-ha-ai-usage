@@ -1,0 +1,15 @@
+{
+  "domain": "dihor_ai_usage",
+  "name": "Dihor AI Usage",
+  "codeowners": [
+    "@PawelWielga"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/PawelWielga/dihor-ha-ai-usage",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/PawelWielga/dihor-ha-ai-usage/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
