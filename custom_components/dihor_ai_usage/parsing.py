@@ -253,3 +253,134 @@ def to_iso(value: Any) -> str | None:
 
 def slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_") or "x"
+
+
+# --------------------------------------------------------------------------- extras
+
+
+def parse_claude_extra_usage(raw: dict[str, Any]) -> dict[str, Any] | None:
+    """Monthly extra usage as money: {enabled, percent, used, limit, currency}.
+
+    Old schema: ``extra_usage`` with credits in minor units (``decimal_places``).
+    New schema (mid-2026): ``spend`` with money objects ``{amount_minor, currency, exponent}``.
+    Returns None when the payload carries neither.
+    """
+    extra = raw.get("extra_usage")
+    spend = raw.get("spend")
+
+    if isinstance(extra, dict) and extra.get("is_enabled"):
+        divisor = 10 ** _int(extra.get("decimal_places"), 2)
+        return {
+            "enabled": True,
+            "percent": to_percent(extra.get("utilization")),
+            "used": _money(extra.get("used_credits"), divisor),
+            "limit": _money(extra.get("monthly_limit"), divisor),
+            "currency": extra.get("currency") if isinstance(extra.get("currency"), str) else "USD",
+        }
+    if isinstance(spend, dict) and spend.get("enabled"):
+        used = spend.get("used") if isinstance(spend.get("used"), dict) else {}
+        limit = spend.get("limit") if isinstance(spend.get("limit"), dict) else {}
+        currency = used.get("currency") or limit.get("currency") or "USD"
+        return {
+            "enabled": True,
+            "percent": to_percent(spend.get("percent")),
+            "used": _money(used.get("amount_minor"), 10 ** _int(used.get("exponent"), 2)),
+            "limit": _money(limit.get("amount_minor"), 10 ** _int(limit.get("exponent"), 2)),
+            "currency": currency if isinstance(currency, str) else "USD",
+        }
+    if extra is not None or spend is not None:
+        return {"enabled": False, "percent": None, "used": None, "limit": None, "currency": None}
+    return None
+
+
+def parse_claude_profile(profile: dict[str, Any]) -> dict[str, Any]:
+    """Account id, email and plan (incl. Max 5x / 20x tier) from ``/api/oauth/profile``."""
+    account = profile.get("account") if isinstance(profile.get("account"), dict) else {}
+    org = profile.get("organization") if isinstance(profile.get("organization"), dict) else {}
+    tier = org.get("rate_limit_tier") if isinstance(org.get("rate_limit_tier"), str) else None
+    org_type = org.get("organization_type") if isinstance(org.get("organization_type"), str) else None
+
+    plan = None
+    tier_l = (tier or "").lower()
+    if "max_20x" in tier_l:
+        plan = "Max 20x"
+    elif "max_5x" in tier_l:
+        plan = "Max 5x"
+    elif account.get("has_claude_max") or "max" in tier_l or org_type == "claude_max":
+        plan = "Max"
+    elif account.get("has_claude_pro") or "pro" in tier_l or org_type == "claude_pro":
+        plan = "Pro"
+    elif org_type in ("claude_team", "claude_enterprise"):
+        plan = org_type.split("_", 1)[1].title()
+
+    return {
+        "account_id": account.get("uuid") or account.get("id") or account.get("email"),
+        "email": account.get("email"),
+        "plan": plan,
+        "tier": tier,
+        "organization_type": org_type,
+    }
+
+
+def claude_limit_reached(windows: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Claude has no explicit flag; a 5h/weekly window at 100% means blocked."""
+    blocking = [
+        w["label"]
+        for w in windows.values()
+        if w.get("kind") in ("session", "weekly") and (w.get("percent") or 0) >= 100
+    ]
+    return {"limit_reached": bool(blocking), "reached_type": ", ".join(blocking) or None, "allowed": not blocking}
+
+
+def parse_codex_status(raw: dict[str, Any]) -> dict[str, Any]:
+    """Limit flag, plan, credits and reset credits from ``/backend-api/wham/usage``."""
+    rate = raw.get("rate_limit") or raw.get("rateLimit")
+    rate = rate if isinstance(rate, dict) else {}
+    allowed = rate.get("allowed")
+    reached = rate.get("limit_reached")
+    reached_type = rate.get("rateLimitReachedType") or rate.get("rate_limit_reached_type")
+    if isinstance(reached, str):
+        reached_type, reached = reached_type or reached, True
+    limit_reached = bool(reached) or allowed is False or bool(reached_type)
+
+    credits = raw.get("credits") if isinstance(raw.get("credits"), dict) else {}
+    balance = credits.get("balance")
+    try:
+        balance = float(balance) if balance is not None else None
+    except (TypeError, ValueError):
+        balance = None
+
+    reset_raw = raw.get("rate_limit_reset_credits") or raw.get("rateLimitResetCredits")
+    reset_credits = None
+    if isinstance(reset_raw, dict):
+        for key in ("available_count", "availableCount", "applicable_available_count", "applicableAvailableCount"):
+            if key in reset_raw:
+                reset_credits = _int(reset_raw.get(key), None)
+                break
+
+    plan = raw.get("plan_type") or rate.get("plan_type") or rate.get("planType")
+    return {
+        "limit_reached": limit_reached,
+        "reached_type": reached_type if isinstance(reached_type, str) else None,
+        "allowed": allowed if isinstance(allowed, bool) else not limit_reached,
+        "plan": plan if isinstance(plan, str) else None,
+        "credits_present": bool(credits),
+        "credits_balance": balance,
+        "credits_unlimited": credits.get("unlimited") if isinstance(credits.get("unlimited"), bool) else None,
+        "has_credits": credits.get("has_credits") if isinstance(credits.get("has_credits"), bool) else None,
+        "reset_credits": reset_credits,
+    }
+
+
+def _int(value: Any, default: Any) -> Any:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _money(value: Any, divisor: int) -> float | None:
+    try:
+        return round(float(value) / divisor, 2)
+    except (TypeError, ValueError):
+        return None

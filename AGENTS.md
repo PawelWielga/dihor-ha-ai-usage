@@ -20,9 +20,10 @@ Podstawowe zasady pracy agentów w repozytorium `dihor-ha-ai-usage`.
 ## Struktura
 
 - `api.py` – OAuth (Claude: kod PKCE, Codex: device code), odświeżanie tokenów, endpointy usage.
-- `parsing.py` – normalizacja odpowiedzi do okien `{label, kind, percent, resets_at, window_minutes}`.
+- `parsing.py` – normalizacja odpowiedzi do okien `{label, kind, percent, resets_at, window_minutes}` oraz danych konta (extra usage, plan/tier, status limitu, kredyty Codex).
 - `coordinator.py` – odpytywanie i zapis odświeżonych tokenów do wpisu.
-- `sensor.py` – dynamiczne sensory per okno limitu.
+- `sensor.py` – dynamiczne sensory per okno limitu (z atrybutem `integration`, używanym przez kartę) i sensory konta (plan, extra usage, kredyty; bez tego atrybutu).
+- `binary_sensor.py` – `Limit reached` per konto.
 - `config_flow.py` – dodawanie konta, reauth, opcje.
 
 ## Weryfikacja

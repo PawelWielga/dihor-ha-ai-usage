@@ -134,21 +134,14 @@ def _claude_headers(access_token: str) -> dict[str, str]:
 
 
 async def claude_profile(session: aiohttp.ClientSession, access_token: str) -> dict[str, Any]:
-    """Return {account_id, email, plan}; best effort."""
+    """Raw ``/api/oauth/profile`` payload; empty dict on failure (best effort)."""
     try:
         async with session.get(CLAUDE_PROFILE_URL, headers=_claude_headers(access_token), timeout=_TIMEOUT) as resp:
             if resp.status >= 400:
                 return {}
-            data = await _json(resp)
+            return await _json(resp)
     except aiohttp.ClientError:
         return {}
-    account = data.get("account") if isinstance(data.get("account"), dict) else {}
-    plan = "Max" if account.get("has_claude_max") else "Pro" if account.get("has_claude_pro") else None
-    return {
-        "account_id": account.get("uuid") or account.get("id") or account.get("email"),
-        "email": account.get("email"),
-        "plan": plan,
-    }
 
 
 async def claude_usage(session: aiohttp.ClientSession, access_token: str) -> dict[str, Any]:

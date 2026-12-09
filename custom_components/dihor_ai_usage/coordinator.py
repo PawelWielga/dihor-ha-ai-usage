@@ -27,7 +27,16 @@ from .const import (
     DOMAIN,
     PROVIDER_CLAUDE,
 )
-from .parsing import parse_claude_usage, parse_codex_usage
+from .parsing import (
+    claude_limit_reached,
+    parse_claude_extra_usage,
+    parse_claude_profile,
+    parse_claude_usage,
+    parse_codex_status,
+    parse_codex_usage,
+)
+
+PROFILE_REFRESH_SECONDS = 3600
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,46 +55,59 @@ class AiUsageCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             config_entry=entry,
         )
         self.provider: str = entry.data[CONF_PROVIDER]
+        self._profile: dict[str, Any] = {}
+        self._profile_at = 0.0
 
     async def _async_update_data(self) -> dict[str, Any]:
         session = async_get_clientsession(self.hass)
         try:
             if self.provider == PROVIDER_CLAUDE:
-                windows, plan = await self._fetch_claude(session)
-            else:
-                windows, plan = await self._fetch_codex(session)
+                return await self._fetch_claude(session)
+            return await self._fetch_codex(session)
         except api.AuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except api.ApiError as err:
             raise UpdateFailed(str(err)) from err
-        return {"windows": windows, "plan": plan or self.config_entry.data.get(CONF_PLAN)}
 
-    async def _fetch_claude(self, session) -> tuple[dict[str, Any], str | None]:
-        data = self.config_entry.data
-        if time.time() > float(data.get(CONF_EXPIRES_AT, 0)) - 120:
+    async def _authorized(self, session, call):
+        """Run ``call(access_token)``, refreshing the token first if needed or on 401."""
+        if time.time() > float(self.config_entry.data.get(CONF_EXPIRES_AT, 0)) - 120:
             await self._refresh(session)
         try:
-            raw = await api.claude_usage(session, self.config_entry.data[CONF_ACCESS_TOKEN])
+            return await call(self.config_entry.data[CONF_ACCESS_TOKEN])
         except api.AuthError:
             await self._refresh(session)
-            raw = await api.claude_usage(session, self.config_entry.data[CONF_ACCESS_TOKEN])
-        return parse_claude_usage(raw), None
+            return await call(self.config_entry.data[CONF_ACCESS_TOKEN])
 
-    async def _fetch_codex(self, session) -> tuple[dict[str, Any], str | None]:
-        data = self.config_entry.data
-        if time.time() > float(data.get(CONF_EXPIRES_AT, 0)) - 120:
-            await self._refresh(session)
-        try:
-            raw = await api.codex_usage(
-                session, self.config_entry.data[CONF_ACCESS_TOKEN], self.config_entry.data.get(CONF_ACCOUNT_ID)
-            )
-        except api.AuthError:
-            await self._refresh(session)
-            raw = await api.codex_usage(
-                session, self.config_entry.data[CONF_ACCESS_TOKEN], self.config_entry.data.get(CONF_ACCOUNT_ID)
-            )
-        plan = raw.get("plan_type")
-        return parse_codex_usage(raw), plan if isinstance(plan, str) else None
+    async def _fetch_claude(self, session) -> dict[str, Any]:
+        raw = await self._authorized(session, lambda token: api.claude_usage(session, token))
+
+        if time.time() - self._profile_at > PROFILE_REFRESH_SECONDS:
+            profile_raw = await api.claude_profile(session, self.config_entry.data[CONF_ACCESS_TOKEN])
+            if profile_raw:
+                self._profile = parse_claude_profile(profile_raw)
+                self._profile_at = time.time()
+
+        windows = parse_claude_usage(raw)
+        return {
+            "windows": windows,
+            "plan": self._profile.get("plan") or self.config_entry.data.get(CONF_PLAN),
+            "profile": self._profile,
+            "status": claude_limit_reached(windows),
+            "extra": parse_claude_extra_usage(raw),
+        }
+
+    async def _fetch_codex(self, session) -> dict[str, Any]:
+        account_id = self.config_entry.data.get(CONF_ACCOUNT_ID)
+        raw = await self._authorized(session, lambda token: api.codex_usage(session, token, account_id))
+        status = parse_codex_status(raw)
+        return {
+            "windows": parse_codex_usage(raw),
+            "plan": status["plan"] or self.config_entry.data.get(CONF_PLAN),
+            "profile": {},
+            "status": status,
+            "extra": None,
+        }
 
     async def _refresh(self, session) -> None:
         refresh_token = self.config_entry.data.get(CONF_REFRESH_TOKEN)
